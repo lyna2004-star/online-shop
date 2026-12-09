@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: analytics-service
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: analytics-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: analytics-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: analytics
+        image: shop/analytics:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9095
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        startupProbe:
+          tcpSocket:
+            port: 9095
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          tcpSocket:
+            port: 9095
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket:
+            port: 9095
+          periodSeconds: 10
+          failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: analytics-service
+  namespace: shop
+spec:
+  selector:
+    app: analytics-service
+  ports:
+  - port: 9095
+    targetPort: 9095

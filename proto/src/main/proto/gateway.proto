@@ -1,0 +1,57 @@
+
+syntax = "proto3";
+
+package gateway;
+
+option java_package = "shop.gateway";
+option java_multiple_files = true;
+option java_outer_classname = "GatewayProto";
+
+import "auth.proto";
+import "catalog.proto";
+import "inventory.proto";
+import "order.proto";
+import "payment.proto";
+import "notification.proto";
+
+service GatewayService {
+
+
+  // Authentication
+  rpc Register(auth.RegisterRequest) returns (auth.AuthResponse);
+  rpc Login(auth.LoginRequest) returns (auth.AuthResponse);
+
+  // Catalog
+  rpc GetProduct(shop.catalog.GetProductRequest)
+      returns (shop.catalog.Product);
+  rpc ListProducts(shop.catalog.ListProductsRequest)
+      returns (stream shop.catalog.Product);
+
+  // Inventory
+  rpc CheckStock(shop.inventory.StockRequest)
+      returns (shop.inventory.StockResponse);
+  rpc ReserveStock(shop.inventory.ReserveRequest)
+      returns (shop.inventory.ReserveResponse);
+  rpc ReleaseStock(shop.inventory.ReserveRequest)
+      returns (shop.inventory.ReserveResponse);
+
+  // Orders
+  rpc PlaceOrder(shop.order.PlaceOrderRequest)
+      returns (shop.order.OrderResponse);
+  rpc ListOrders(shop.order.ListOrdersRequest)
+      returns (stream shop.order.OrderResponse);
+  rpc CancelOrder(shop.order.CancelOrderRequest)
+      returns (shop.order.OrderResponse);
+  rpc BatchPlaceOrders(stream shop.order.PlaceOrderRequest)
+      returns (shop.order.BatchResponse);
+
+  // Payments
+  rpc Pay(shop.payment.PayRequest)
+      returns (shop.payment.PayResponse);
+  rpc Refund(shop.payment.RefundRequest)
+      returns (shop.payment.RefundResponse);
+  
+  
+  rpc SendNotification(notification.NotificationRequest)
+    returns (notification.NotificationResponse);
+}

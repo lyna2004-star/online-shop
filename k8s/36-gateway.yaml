@@ -1,0 +1,58 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: gateway
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: gateway
+  template:
+    metadata:
+      labels:
+        app: gateway
+    spec:
+      containers:
+        - name: gateway
+          image: shop/gateway:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9090
+          env:
+            - name: PORT
+              value: "9090"
+            - name: AUTH_HOST
+              value: auth
+            - name: AUTH_PORT
+              value: "9094"
+            - name: CATALOG_HOST
+              value: catalog-service
+            - name: CATALOG_PORT
+              value: "9090"
+            - name: INVENTORY_HOST
+              value: inventory-service
+            - name: INVENTORY_PORT
+              value: "9092"
+            - name: ORDER_HOST
+              value: order-service
+            - name: ORDER_PORT
+              value: "9092"
+            - name: PAYMENT_HOST
+              value: payment-service
+            - name: PAYMENT_PORT
+              value: "9093"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: gateway
+  namespace: shop
+spec:
+  selector:
+    app: gateway
+  ports:
+    - port: 9090
+      targetPort: 9090
+  type: NodePort

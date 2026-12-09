@@ -1,0 +1,34 @@
+
+syntax = "proto3";
+package shop.catalog;
+option java_multiple_files = true;
+option java_package = "shop.catalog";
+
+service CatalogService {
+  rpc GetProduct (GetProductRequest) returns (Product);            // unary
+  rpc ListProducts (ListProductsRequest) returns (stream Product); // server streaming
+  rpc SearchProducts (SearchProductsRequest) returns (SearchProductsResponse); // unary + pagination
+}
+
+message GetProductRequest { string product_id = 1; }
+message ListProductsRequest {}
+message Product {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  double price = 4;
+  string category = 5;
+}
+message SearchProductsRequest {
+  string keyword = 1;    // optional, searched in name and description
+  string category = 2;   // optional
+  int32 page = 3;        // starts at 0
+  int32 page_size = 4;   // default 10, maximum 50
+}
+message SearchProductsResponse {
+  repeated Product products = 1;
+  int32 total = 2;        // number of matching products, all pages together
+  int32 page = 3;
+  int32 page_size = 4;
+  int32 total_pages = 5;
+}

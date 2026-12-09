@@ -1,0 +1,23 @@
+syntax = "proto3";
+package shop.tracking;
+option java_multiple_files = true;
+option java_package = "shop.tracking";
+
+service TrackingService {
+  // bidirectional streaming: commands go in, tracking events come out
+  rpc Track (stream TrackingCommand) returns (stream TrackingEvent);
+}
+
+message TrackingCommand {
+  string order_id = 1;
+  string action = 2;      // START, PAUSE, RESUME, STATUS, STOP
+}
+
+message TrackingEvent {
+  string order_id = 1;
+  string status = 2;      // NOT_STARTED, PREPARING, SHIPPED, IN_TRANSIT, OUT_FOR_DELIVERY, DELIVERED
+  string location = 3;
+  int32 progress = 4;     // 0 to 100
+  string message = 5;
+  int64 timestamp_ms = 6;
+}

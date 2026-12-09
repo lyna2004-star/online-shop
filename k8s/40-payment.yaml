@@ -1,0 +1,88 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: payment-config
+  namespace: shop
+data:
+  PAYMENT_LIMIT: "1000"
+  ERROR_RATE: "0"
+  DELAY_MS: "0"
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: payment-service
+  namespace: shop
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: payment-service
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: payment-service
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10001
+      containers:
+      - name: payment
+        image: shop/payment:1.0
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 9093
+        envFrom:
+        - configMapRef:
+            name: payment-config
+        resources:
+          requests:
+            cpu: 100m
+            memory: 256Mi
+          limits:
+            cpu: 500m
+            memory: 512Mi
+        startupProbe:
+          tcpSocket:
+            port: 9093
+          periodSeconds: 2
+          failureThreshold: 30
+        readinessProbe:
+          tcpSocket:
+            port: 9093
+          periodSeconds: 5
+        livenessProbe:
+          tcpSocket:
+            port: 9093
+          periodSeconds: 10
+          failureThreshold: 3
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-service
+  namespace: shop
+spec:
+  selector:
+    app: payment-service
+  ports:
+  - port: 9093
+    targetPort: 9093
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: payment-headless
+  namespace: shop
+spec:
+  clusterIP: None
+  selector:
+    app: payment-service
+  ports:
+  - port: 9093
+    targetPort: 9093

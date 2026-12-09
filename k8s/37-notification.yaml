@@ -1,0 +1,38 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: notification
+  namespace: shop
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: notification
+  template:
+    metadata:
+      labels:
+        app: notification
+    spec:
+      containers:
+        - name: notification
+          image: shop/notification:1.0
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 9095
+          env:
+            - name: PORT
+              value: "9095"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: notification
+  namespace: shop
+spec:
+  selector:
+    app: notification
+  ports:
+    - port: 9095
+      targetPort: 9095
+  type: ClusterIP

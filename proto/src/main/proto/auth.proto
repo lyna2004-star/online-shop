@@ -1,0 +1,34 @@
+
+syntax = "proto3";
+
+package auth;
+
+option java_package = "shop.auth";
+option java_multiple_files = true;
+option java_outer_classname = "AuthProto";
+
+service AuthService {
+    rpc Register (RegisterRequest) returns (AuthResponse);
+    rpc Login (LoginRequest) returns (AuthResponse);
+}
+
+message RegisterRequest {
+    string username = 1;
+    string email = 2;
+    string password = 3;
+    string role = 4;
+}
+
+message LoginRequest {
+    string username = 1;
+    string password = 2;
+}
+
+message AuthResponse {
+    bool success = 1;
+    string message = 2;
+    string user_id = 3;
+    string username = 4;
+    string role = 5;
+    string token = 6;
+}

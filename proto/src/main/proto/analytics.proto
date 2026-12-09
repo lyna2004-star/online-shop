@@ -1,0 +1,42 @@
+syntax = "proto3";
+package shop.analytics;
+option java_multiple_files = true;
+option java_package = "shop.analytics";
+
+service AnalyticsService {
+  // client streaming: a flow of events towards the statistics service
+  rpc SendEvents (stream ShopEvent) returns (EventsSummary);
+  // unary: ask for the current statistics
+  rpc GetStats (StatsRequest) returns (StatsResponse);
+}
+
+message ItemLine {
+  string product_id = 1;
+  int32 quantity = 2;
+}
+
+message ShopEvent {
+  string type = 1;           // ORDER_CONFIRMED, ORDER_CANCELLED, PAYMENT_FAILED
+  string order_id = 2;
+  double amount = 3;         // total of the order
+  repeated ItemLine items = 4;
+  int64 timestamp_ms = 5;
+}
+
+message EventsSummary { int32 received = 1; }
+
+message StatsRequest {}
+
+message ProductStat {
+  string product_id = 1;
+  int64 units_sold = 2;
+}
+
+message StatsResponse {
+  int64 orders_confirmed = 1;
+  int64 orders_cancelled = 2;
+  int64 payments_failed = 3;
+  double revenue = 4;
+  int64 orders_last_minute = 5;
+  repeated ProductStat best_sellers = 6;
+}
